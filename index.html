@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusBite — A Campus-First Experience</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #111111;
+      --cream: #FFF8F0;
+      --orange: #F97316;
+      --orange-deep: #EA580C;
+      --yellow: #FDE047;
+    }
+
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--cream);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display { font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif; }
+
+    .brutal-card {
+      background: #FFFFFF;
+      border: 2.5px solid var(--ink);
+      box-shadow: 5px 5px 0px var(--ink);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .brutal-card-hover:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0px var(--ink);
+    }
+    .brutal-card-hover:active {
+      transform: translate(3px, 3px);
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+
+    .brutal-btn {
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0px var(--ink);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      cursor: pointer;
+    }
+    .brutal-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+    .brutal-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    .brutal-logo {
+      background: var(--orange);
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0px var(--ink);
+      transform: rotate(-2deg);
+      transition: transform 0.2s ease;
+    }
+    .brutal-logo:hover { transform: rotate(0deg) scale(1.03); }
+
+    .hero-orange {
+      background: linear-gradient(135deg, #FF8A00 0%, #F97316 45%, #EA580C 100%);
+      border-bottom: 3px solid var(--ink);
+    }
+    .hero-text-shadow { text-shadow: 4px 4px 0px rgba(17, 17, 17, 0.22); }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop {
+      opacity: 0;
+      animation: popIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .delay-1 { animation-delay: 0.05s; }
+    .delay-2 { animation-delay: 0.1s; }
+    .delay-3 { animation-delay: 0.15s; }
+
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="pb-20">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-[#FFF8F0] border-b-[3px] border-[#111]">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <button onclick="goHome()" class="flex items-center gap-2 text-left shrink-0">
+        <span class="brutal-logo px-3.5 py-1.5 rounded-xl font-display font-bold text-lg sm:text-xl text-white tracking-tight inline-block">
+          CampusBite
+        </span>
+      </button>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-[#111]">
+        <button onclick="goHome()" class="hover:text-orange-600 transition">Colleges</button>
+        <button onclick="selectedCollegeId ? goFun() : showToast('Pick a college first!')" class="hover:text-orange-600 transition">Let's Play</button>
+        <button onclick="goChat()" class="hover:text-orange-600 transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live Talk
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <!-- Chips + Profile Button -->
+        <button id="profileHeaderBtn" onclick="goProfile()" class="brutal-btn bg-[#FDE047] text-[#111] font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5">
+          <span>👤</span> <span id="headerProfileLabel">Login</span>
+        </button>
+        <!-- Separate Admin Portal Button -->
+        <button onclick="goAdminPage()" class="brutal-btn bg-[#111] text-white font-bold text-xs px-3 py-2 rounded-xl">
+          Admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Root -->
+  <main id="appRoot"></main>
+
+  <!-- Dish Review Modal -->
+  <div id="reviewModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="brutal-card w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] flex flex-col animate-pop">
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <h3 id="modalDishName" class="font-display font-bold text-xl text-[#111]">Dish Name</h3>
+          <p class="text-xs text-slate-600 font-medium">Honest student reviews & ratings</p>
+        </div>
+        <button onclick="closeReviewModal()" class="brutal-btn w-8 h-8 rounded-lg bg-[#FFF8F0] flex items-center justify-center font-bold text-lg">&times;</button>
+      </div>
+      <div id="modalReviewsList" class="space-y-2.5 overflow-y-auto mb-4 flex-1 max-h-56 pr-1"></div>
+      <form onsubmit="submitReview(event)" class="space-y-2.5 border-t-2 border-[#111] pt-3">
+        <div class="flex gap-1.5 flex-wrap">
+          <button type="button" onclick="toggleTag(this)" data-tag="Must-Try" class="tag-opt text-[11px] font-bold px-2.5 py-1 rounded-full border-2 border-[#111] bg-white">🔥 Must-Try</button>
+          <button type="button" onclick="toggleTag(this)" data-tag="Value" class="tag-opt text-[11px] font-bold px-2.5 py-1 rounded-full border-2 border-[#111] bg-white">💸 Value</button>
+          <button type="button" onclick="toggleTag(this)" data-tag="Spicy" class="tag-opt text-[11px] font-bold px-2.5 py-1 rounded-full border-2 border-[#111] bg-white">🌶️ Spicy</button>
+          <button type="button" onclick="toggleTag(this)" data-tag="Skip It" class="tag-opt text-[11px] font-bold px-2.5 py-1 rounded-full border-2 border-[#111] bg-white">👎 Skip It</button>
+        </div>
+        <input id="reviewerName" type="text" placeholder="Your name / hostel (optional)" class="w-full text-xs font-semibold border-2 border-[#111] rounded-xl px-3 py-2 outline-none focus:bg-yellow-50" />
+        <textarea id="reviewText" required rows="2" placeholder="How was taste, portion, or freshness?" class="w-full text-xs font-semibold border-2 border-[#111] rounded-xl px-3 py-2 outline-none focus:bg-yellow-50"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <select id="reviewRating" class="text-xs font-bold border-2 border-[#111] rounded-xl px-3 py-2 bg-white outline-none">
+            <option value="5">⭐ 5 — Amazing</option>
+            <option value="4">⭐ 4 — Good</option>
+            <option value="3">⭐ 3 — Average</option>
+            <option value="2">⭐ 2 — Meh</option>
+            <option value="1">⭐ 1 — Avoid</option>
+          </select>
+          <button type="submit" class="brutal-btn bg-[#F97316] text-white text-xs font-bold px-5 py-2.5 rounded-xl">Post Review</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#111] text-white border-2 border-yellow-300 text-xs font-bold px-5 py-2.5 rounded-full shadow-2xl z-50 text-center max-w-[90vw]"></div>
+
+  <script>
+    // ---------- DEFAULT DATA ----------
+    const DEFAULT_DATA = {
+      colleges: [
+        {
+          id: 'rama',
+          name: 'Rama Medical College',
+          short: 'Rama',
+          location: 'Hapur / Ghaziabad',
+          icon: '🏥',
+          color: 'bg-[#FFEDD5]',
+          tagline: 'Arcus, Food Point, CCD & Standard Cafe',
+          canteens: [
+            {
+              id: 'arcus',
+              name: 'Arcus',
+              icon: '☕',
+              crowd: 'OPEN • ~10m',
+              hours: '8:30 AM – 10:00 PM',
+              tags: ['CAFE', 'COFFEE', 'SNACKS'],
+              items: [
+                { id: 'arc-coffee', name: 'Classic Cold Coffee', price: 70, veg: true, fresh: true, available: true, desc: 'Chilled creamy campus favourite.' },
+                { id: 'arc-sand', name: 'Grilled Cheese Sandwich', price: 80, veg: true, fresh: true, available: true, desc: 'Loaded veggies & melted cheese.' },
+                { id: 'arc-pasta', name: 'White Sauce Pasta', price: 120, veg: true, fresh: false, available: true, desc: 'Creamy penne with herbs & garlic bread.' }
+              ]
+            },
+            {
+              id: 'food-point',
+              name: 'Food Point',
+              icon: '🍛',
+              crowd: 'BUSY • ~15m',
+              hours: '8:00 AM – 9:30 PM',
+              tags: ['MEALS', 'SNACKS', 'FAST FOOD'],
+              items: [
+                { id: 'fp-samosa', name: 'Crispy Samosa (2 pcs)', price: 25, veg: true, fresh: true, available: true, desc: 'Hot with green & tamarind chutney.' },
+                { id: 'fp-chole', name: 'Chole Bhature', price: 60, veg: true, fresh: true, available: true, desc: 'Full lunch plate with onion & pickle.' },
+                { id: 'fp-maggie', name: 'Butter Masala Maggie', price: 45, veg: true, fresh: true, available: true, desc: 'Extra masala late-evening special.' }
+              ]
+            },
+            {
+              id: 'ccd',
+              name: 'CCD (Cafe Coffee Day)',
+              icon: '🥤',
+              crowd: 'OPEN • ~5m',
+              hours: '9:00 AM – 9:00 PM',
+              tags: ['COFFEE', 'SHAKES', 'DESSERTS'],
+              items: [
+                { id: 'ccd-cap', name: 'Cappuccino', price: 130, veg: true, fresh: true, available: true, desc: 'Classic espresso with velvety foam.' },
+                { id: 'ccd-frappe', name: 'Tropical Ice Frappe', price: 150, veg: true, fresh: false, available: true, desc: 'Signature blended cold coffee.' },
+                { id: 'ccd-brownie', name: 'Sizzling Brownie', price: 140, veg: true, fresh: false, available: true, desc: 'Warm chocolate brownie.' }
+              ]
+            },
+            {
+              id: 'standard-cafe',
+              name: 'Standard Cafe',
+              icon: '🍔',
+              crowd: 'OPEN • ~7m',
+              hours: '9:00 AM – 10:30 PM',
+              tags: ['BURGER', 'ROLLS', 'CHAI'],
+              items: [
+                { id: 'sc-burger', name: 'Crispy Veg Burger', price: 65, veg: true, fresh: true, available: true, desc: 'Crunchy patty with house mayo.' },
+                { id: 'sc-roll', name: 'Paneer Tikka Roll', price: 90, veg: true, fresh: true, available: true, desc: 'Smoky paneer wrapped in soft paratha.' },
+                { id: 'sc-chai', name: 'Masala Chai', price: 20, veg: true, fresh: true, available: true, desc: 'Fresh ginger-cardamom tea.' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'gs',
+          name: 'G.S. Medical College',
+          short: 'G.S.',
+          location: 'Pilkhuwa, Hapur',
+          icon: '🩺',
+          color: 'bg-[#E0E7FF]',
+          tagline: 'Main Canteen & Campus Express Cafe',
+          canteens: [
+            {
+              id: 'gs-main',
+              name: 'G.S. Main Canteen',
+              icon: '🍽️',
+              crowd: 'OPEN • ~10m',
+              hours: '8:00 AM – 9:00 PM',
+              tags: ['THALI', 'CHAI', 'LUNCH'],
+              items: [
+                { id: 'gs-thali', name: 'Student Special Thali', price: 90, veg: true, fresh: true, available: true, desc: 'Dal, seasonal sabzi, 4 rotis & rice.' },
+                { id: 'gs-chai', name: 'Kulhad Chai', price: 15, veg: true, fresh: true, available: true, desc: 'Hot spiced tea in clay cup.' }
+              ]
+            },
+            {
+              id: 'gs-cafe',
+              name: 'Campus Express Cafe',
+              icon: '🥪',
+              crowd: 'OPEN • ~5m',
+              hours: '9:00 AM – 10:00 PM',
+              tags: ['MAGGIE', 'SHAKES', 'SNACKS'],
+              items: [
+                { id: 'gs-maggie', name: 'Cheese Maggie', price: 50, veg: true, fresh: true, available: true, desc: 'Loaded with extra cheese.' },
+                { id: 'gs-shake', name: 'Oreo Shake', price: 70, veg: true, fresh: false, available: true, desc: 'Thick chilled Oreo shake.' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'saraswati',
+          name: 'Saraswati Medical College',
+          short: 'Saraswati',
+          location: 'Hapur / Unnao',
+          icon: '🎓',
+          color: 'bg-[#DCFCE7]',
+          tagline: 'Food Court & Fresh Juice Bar',
+          canteens: [
+            {
+              id: 'sar-main',
+              name: 'Saraswati Food Court',
+              icon: '🍜',
+              crowd: 'OPEN • ~10m',
+              hours: '8:00 AM – 9:30 PM',
+              tags: ['DOSA', 'BREAKFAST', 'MEALS'],
+              items: [
+                { id: 'sar-dosa', name: 'Masala Dosa', price: 75, veg: true, fresh: true, available: true, desc: 'Crispy dosa with sambar & coconut chutney.' },
+                { id: 'sar-poha', name: 'Morning Poha', price: 35, veg: true, fresh: true, available: true, desc: 'Light & fresh breakfast bowl.' }
+              ]
+            },
+            {
+              id: 'sar-juice',
+              name: 'Fresh Juice & Shake Bar',
+              icon: '🧃',
+              crowd: 'OPEN • ~3m',
+              hours: '8:30 AM – 8:30 PM',
+              tags: ['JUICE', 'SHAKES', 'HEALTHY'],
+              items: [
+                { id: 'sar-banana', name: 'Banana Protein Shake', price: 60, veg: true, fresh: true, available: true, desc: 'Great post-workout refresher.' },
+                { id: 'sar-orange', name: 'Fresh Orange Juice', price: 50, veg: true, fresh: true, available: true, desc: 'No added sugar, freshly pressed.' }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    const DEFAULT_REVIEWS = {
+      'arc-coffee': [{ id: 'r1', user: 'Rohan (MBBS)', rating: 5, tag: 'Must-Try', text: 'Best spot at Rama to chill after postings!' }],
+      'fp-samosa': [{ id: 'r2', user: 'Ananya', rating: 5, tag: 'Value', text: 'Hot fresh batch around 4 PM is unbeatable.' }]
+    };
+
+    const DEFAULT_TALKS = [
+      { id: 't1', user: 'Kabir', time: '8:15 PM', text: 'Fresh samosa batch just came out at Food Point!' },
+      { id: 't2', user: 'Priya', time: '8:22 PM', text: 'Arcus is less crowded right now.' }
+    ];
+
+    const IMP_WORDS = {
+      'Campus & Food': ['Cold Coffee', 'Maggi', 'Samosa', 'Final Exam', 'Library', 'Hostel Room', 'Momos', 'Chai Stall', 'Group Project', 'Bunking Class', 'Biryani', 'Masala Dosa'],
+      'Movies': ['Spider-Man', 'Harry Potter', 'Inception', 'Barbie', 'Avengers', 'Batman', 'Squid Game', 'Bollywood', 'Time Travel', 'Anime'],
+      'Daily Life': ['Earbuds', 'Power Bank', 'Umbrella', 'Sunglasses', 'Backpack', 'Alarm Clock', 'Smartwatch', 'Water Bottle', 'Charger', 'Notebook']
+    };
+    const TOD_TRUTHS = [
+      "What's the weirdest reason you bunked a class?",
+      "Who in this group would survive longest in a hostel power cut?",
+      "What's your most embarrassing canteen moment?",
+      "Which subject makes you instantly sleepy in 5 minutes?",
+      "Who here is most likely to forget an exam date?"
+    ];
+    const TOD_DARES = [
+      "Speak only in movie dialogues for the next 2 minutes.",
+      "Do your best impression of a strict professor.",
+      "Send a random emoji to the 3rd person on your recent chats.",
+      "Sing the chorus of the last song you listened to.",
+      "Hold a funny pose for 20 seconds without laughing."
+    ];
+    const WYR_LIST = [
+      ["Only eat canteen samosas for a month", "Never drink chai/coffee for a month"],
+      ["8 AM lecture every day", "One surprise viva every Friday"],
+      ["Unlimited free Arcus coffee", "Zero attendance rule for one semester"],
+      ["Lose your phone charger for 2 days", "Have 10% Wi-Fi speed for a week"]
+    ];
+
+    // ---------- ADMIN CREDENTIALS (Change in Admin Settings) ----------
+    const DEFAULT_ADMIN_ID = 'admin';
+    const DEFAULT_ADMIN_PASS = 'campusbite123';
+
+    // ---------- STATE ----------
+    let db = JSON.parse(localStorage.getItem('cb6_db')) || structuredClone(DEFAULT_DATA);
+    let reviews = JSON.parse(localStorage.getItem('cb6_reviews')) || structuredClone(DEFAULT_REVIEWS);
+    let talks = JSON.parse(localStorage.getItem('cb6_talks')) || structuredClone(DEFAULT_TALKS);
+    let adminCreds = JSON.parse(localStorage.getItem('cb6_admin_creds')) || { id: DEFAULT_ADMIN_ID, pass: DEFAULT_ADMIN_PASS };
+    let isAdminLoggedIn = sessionStorage.getItem('cb6_admin_in') === 'true';
+
+    // User Profile (Phone + OTP) & Chips Wallet
+    let currentUser = JSON.parse(localStorage.getItem('cb6_user')) || null; // { phone, name, chips, orders: [] }
+    let pendingOtp = null;
+    let pendingPhone = '';
+
+    // Live Chat Sync Channel
+    const chatChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('campusbite_live_chat') : null;
+    if (chatChannel) {
+      chatChannel.onmessage = () => {
+        talks = JSON.parse(localStorage.getItem('cb6_talks')) || [];
+        if (view === 'chat' || view === 'menu') render();
+      };
+    }
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'cb6_talks') {
+        talks = JSON.parse(e.newValue) || [];
+        if (view === 'chat' || view === 'menu') render();
+      }
+    });
+
+    let view = 'home';
+    let selectedCollegeId = null;
+    let selectedCanteenId = null;
+    let collegeSearchQuery = '';
+    let activeFilter = 'all';
+    let activeDishId = null;
+    let selectedTag = '';
+    let activeAdminTab = 'canteens';
+
+    let imp = { step: 'setup', players: ['Aarav', 'Riya', 'Kabir', 'Ananya'], category: 'Campus & Food', word: '', imposterIdx: 0, revealIdx: 0, flipped: false, votedIdx: null };
+    let todResult = { type: 'READY', text: 'Tap Truth or Dare below to start!' };
+    let wyrIdx = 0;
+
+    let collegeBoards = JSON.parse(localStorage.getItem('cb6_boards')) || {
+      rama: [{ name: 'Rohan', score: 34 }, { name: 'Ananya', score: 29 }, { name: 'Kabir', score: 24 }],
+      gs: [{ name: 'Siddharth', score: 27 }, { name: 'Meera', score: 21 }],
+      saraswati: [{ name: 'Neha', score: 31 }, { name: 'Vikas', score: 22 }]
+    };
+    let trb = { running: false, score: 0, timeLeft: 15, interval: null, target: { emoji: '🍔', pts: 3, top: 40, left: 45 }, newRecord: false };
+
+    function saveAll() {
+      localStorage.setItem('cb6_db', JSON.stringify(db));
+      localStorage.setItem('cb6_reviews', JSON.stringify(reviews));
+      localStorage.setItem('cb6_talks', JSON.stringify(talks));
+      localStorage.setItem('cb6_boards', JSON.stringify(collegeBoards));
+      localStorage.setItem('cb6_admin_creds', JSON.stringify(adminCreds));
+      if (currentUser) localStorage.setItem('cb6_user', JSON.stringify(currentUser));
+    }
+
+    function getCollege() { return db.colleges.find(c => c.id === selectedCollegeId); }
+    function getCanteen() { return getCollege()?.canteens.find(cn => cn.id === selectedCanteenId); }
+    function getCollegeBoard(colId) { if (!collegeBoards[colId]) collegeBoards[colId] = []; return collegeBoards[colId]; }
+    function qualifiesForTop15(colId, score) {
+      if (score <= 0) return false;
+      const b = getCollegeBoard(colId);
+      return b.length < 15 || score > b[b.length - 1].score;
+    }
+
+    function addChips(amount, reason) {
+      if (!currentUser) return;
+      currentUser.chips = (currentUser.chips || 0) + amount;
+      saveAll();
+      showToast(`+${amount} Chips earned! (${reason})`);
+    }
+
+    // ---------- NAVIGATION ----------
+    function goHome() { stopTRB(); view = 'home'; selectedCollegeId = null; selectedCanteenId = null; render(); window.scrollTo(0, 0); }
+    function pickCollege(id) { stopTRB(); selectedCollegeId = id; view = 'hub'; render(); window.scrollTo(0, 0); }
+    function goHub() { stopTRB(); view = 'hub'; selectedCanteenId = null; render(); window.scrollTo(0, 0); }
+    function goCanteens() { stopTRB(); view = 'canteens'; selectedCanteenId = null; render(); window.scrollTo(0, 0); }
+    function pickCanteen(id) { stopTRB(); selectedCanteenId = id; view = 'mode'; render(); window.scrollTo(0, 0); }
+    function goDine() { stopTRB(); view = 'menu'; activeFilter = 'all'; render(); window.scrollTo(0, 0); }
+    function goDelivery() { stopTRB(); view = 'delivery'; render(); window.scrollTo(0, 0); }
+    function goFun() { stopTRB(); view = 'fun'; render(); window.scrollTo(0, 0); }
+    function goImposter() { stopTRB(); imp.step = 'setup'; view = 'imposter'; render(); window.scrollTo(0, 0); }
+    function goTOD() { stopTRB(); view = 'tod'; render(); window.scrollTo(0, 0); }
+    function goWYR() { stopTRB(); view = 'wyr'; render(); window.scrollTo(0, 0); }
+    function goProfile() { stopTRB(); view = 'profile'; render(); window.scrollTo(0, 0); }
+    function goChat() { stopTRB(); view = 'chat'; render(); window.scrollTo(0, 0); }
+    function goAdminPage() { stopTRB(); view = 'admin'; render(); window.scrollTo(0, 0); }
+
+    function updateHeaderUI() {
+      const label = document.getElementById('headerProfileLabel');
+      if (currentUser) {
+        label.textContent = `🪙 ${currentUser.chips}`;
+      } else {
+        label.textContent = 'Login';
+      }
+    }
+
+    // ---------- COLLEGE GRID ----------
+    function handleCollegeSearch(val) { collegeSearchQuery = val; renderCollegeGrid(); }
+    function renderCollegeGrid() {
+      const grid = document.getElementById('collegeGrid');
+      if (!grid) return;
+      const q = collegeSearchQuery.trim().toLowerCase();
+      const filtered = db.colleges.filter(c => c.name.toLowerCase().includes(q) || c.location.toLowerCase().includes(q) || c.tagline.toLowerCase().includes(q));
+      grid.innerHTML = filtered.length ? filtered.map((c, idx) => `
+        <button onclick="pickCollege('${c.id}')" class="brutal-card brutal-card-hover rounded-3xl p-5 text-left flex flex-col justify-between min-h-[195px] animate-pop delay-${(idx % 3) + 1}">
+          <div class="flex items-start justify-between w-full">
+            <div class="w-12 h-12 rounded-2xl ${c.color || 'bg-orange-100'} border-2 border-[#111] flex items-center justify-center text-2xl shadow-[2px_2px_0_#111]">${c.icon}</div>
+            <span class="text-[11px] font-extrabold bg-[#FDE047] text-[#111] border-2 border-[#111] px-2.5 py-0.5 rounded-full">${c.canteens.length} outlets</span>
+          </div>
+          <div class="mt-4">
+            <h3 class="font-display font-bold text-lg text-[#111] leading-tight">${c.name}</h3>
+            <p class="text-xs text-slate-600 font-medium mt-1">📍 ${c.location}</p>
+            <p class="text-[11px] text-slate-500 mt-1">${c.tagline}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t-2 border-dashed border-slate-200 flex items-center justify-between text-xs font-extrabold text-orange-600">
+            <span>Enter Campus</span><span>→</span>
+          </div>
+        </button>
+      `).join('') : `<div class="sm:col-span-3 brutal-card rounded-3xl p-8 text-center"><p class="font-bold">No college found</p></div>`;
+    }
+
+    // ---------- MAIN RENDER ----------
+    function render() {
+      updateHeaderUI();
+      const root = document.getElementById('appRoot');
+      const college = getCollege();
+      const canteen = getCanteen();
+
+      if (view === 'home') {
+        root.innerHTML = `
+          <section class="hero-orange">
+            <div class="max-w-5xl mx-auto px-4 py-10 sm:py-14 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+              <div class="md:col-span-7 space-y-4 animate-pop">
+                <span class="inline-block bg-[#FDE047] text-[#111] border-2 border-[#111] shadow-[2px_2px_0_#111] px-3.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider">Campus-First Platform</span>
+                <h1 class="font-display text-4xl sm:text-6xl font-bold text-white leading-[1.03] hero-text-shadow">Open a new way to explore food.</h1>
+                <p class="text-sm sm:text-base font-semibold text-[#111] max-w-md leading-relaxed">Order from canteens, earn Chips (coins), play games, climb your college Top 15, and chat live on Campus Talk.</p>
+                <div class="pt-1 max-w-md">
+                  <div class="flex items-center bg-white border-[2.5px] border-[#111] shadow-[4px_4px_0_#111] rounded-2xl p-1.5">
+                    <span class="pl-3 pr-2 text-base">🔍</span>
+                    <input type="text" value="${collegeSearchQuery}" oninput="handleCollegeSearch(this.value)" placeholder='Search for "Rama", "G.S.", "Saraswati"...' class="w-full text-xs sm:text-sm font-semibold text-[#111] placeholder:text-slate-400 outline-none bg-transparent py-2" />
+                    <span class="bg-[#EA580C] text-white font-bold text-xs px-4 py-2 rounded-xl border-2 border-[#111]">Go</span>
+                  </div>
+                </div>
+              </div>
+              <div class="md:col-span-5 hidden md:block animate-pop delay-2">
+                <div class="brutal-card rounded-[28px] p-4 bg-[#FFF8F0] rotate-1 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-display font-bold text-orange-600 text-lg">CampusBite</span>
+                    <span class="text-[11px] font-bold bg-[#FDE047] border border-[#111] px-2 py-0.5 rounded-full">🪙 Earn Chips</span>
+                  </div>
+                  <div class="bg-white border-2 border-[#111] rounded-2xl p-3 flex justify-between items-center">
+                    <div><p class="text-xs font-extrabold">Order Food</p><p class="text-[10px] text-slate-500">+5 Chips per order</p></div>
+                    <span class="text-sm font-extrabold text-orange-600">🍔</span>
+                  </div>
+                  <div class="bg-white border-2 border-[#111] rounded-2xl p-3 flex justify-between items-center">
+                    <div><p class="text-xs font-extrabold">Play & Rank Top 15</p><p class="text-[10px] text-slate-500">+10 Chips per game</p></div>
+                    <span class="text-sm font-extrabold">🏆</span>
+                  </div>
+                  <button onclick="goChat()" class="w-full bg-[#111] text-white rounded-2xl p-3 flex justify-between items-center text-left">
+                    <div><p class="text-xs font-extrabold">💬 Live Campus Talk</p><p class="text-[10px] text-emerald-400">${talks.length} live messages</p></div>
+                    <span class="text-xs font-bold text-[#FDE047]">Chat →</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="max-w-5xl mx-auto px-4 py-8">
+            <div class="flex items-end justify-between mb-5">
+              <div><p class="text-xs font-extrabold uppercase tracking-wider text-orange-600">Select Campus</p><h2 class="font-display text-2xl sm:text-3xl font-bold text-[#111]">Choose Your College</h2></div>
+              <button onclick="goChat()" class="brutal-btn bg-white px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live Chat
+              </button>
+            </div>
+            <div id="collegeGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-5"></div>
+          </section>
+        `;
+        renderCollegeGrid();
+
+      } else if (view === 'hub') {
+        root.innerHTML = `
+          <div class="max-w-4xl mx-auto px-4 py-6">
+            ${backBtn('goHome()', 'All Colleges')}
+            <div class="brutal-card rounded-3xl p-5 mb-5 bg-[#FFEDD5] flex items-center gap-4 animate-pop">
+              <div class="w-14 h-14 rounded-2xl bg-white border-2 border-[#111] flex items-center justify-center text-3xl shadow-[2px_2px_0_#111]">${college.icon}</div>
+              <div><h2 class="font-display text-2xl font-bold text-[#111]">${college.name}</h2><p class="text-xs font-semibold text-slate-700">What do you feel like doing right now?</p></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <button onclick="goCanteens()" class="brutal-card brutal-card-hover rounded-3xl p-5 text-left flex flex-col justify-between min-h-[180px] animate-pop delay-1">
+                <div class="w-12 h-12 rounded-2xl bg-[#F97316] border-2 border-[#111] flex items-center justify-center text-2xl shadow-[2px_2px_0_#111]">🍔</div>
+                <div class="mt-3"><h3 class="font-display text-lg font-bold">Explore Canteens</h3><p class="text-xs text-slate-600 mt-1">${college.canteens.length} outlets • Earn Chips</p></div>
+              </button>
+              <button onclick="goFun()" class="brutal-card brutal-card-hover rounded-3xl p-5 text-left flex flex-col justify-between min-h-[180px] bg-[#FEF9C3] animate-pop delay-2">
+                <div class="w-12 h-12 rounded-2xl bg-[#7C3AED] border-2 border-[#111] flex items-center justify-center text-2xl shadow-[2px_2px_0_#111]">🎮</div>
+                <div class="mt-3"><h3 class="font-display text-lg font-bold">Let's Play</h3><p class="text-xs text-slate-700 mt-1">Top 15 + Party Games</p></div>
+              </button>
+              <button onclick="goChat()" class="brutal-card brutal-card-hover rounded-3xl p-5 text-left flex flex-col justify-between min-h-[180px] bg-[#DCFCE7] animate-pop delay-3">
+                <div class="w-12 h-12 rounded-2xl bg-[#111] text-white border-2 border-[#111] flex items-center justify-center text-2xl">💬</div>
+                <div class="mt-3"><h3 class="font-display text-lg font-bold">Live Campus Talk</h3><p class="text-xs text-slate-700 mt-1">Real-time student chat</p></div>
+              </button>
+            </div>
+          </div>
+        `;
+
+      } else if (view === 'canteens') {
+        root.innerHTML = `
+          <div class="max-w-4xl mx-auto px-4 py-6">
+            ${backBtn('goHub()', college.short)}
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#111] mb-4">All Outlets at ${college.short}</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${college.canteens.map((cn, idx) => `
+                <button onclick="pickCanteen('${cn.id}')" class="brutal-card brutal-card-hover rounded-3xl p-5 text-left flex flex-col justify-between animate-pop delay-${(idx%3)+1}">
+                  <div class="flex items-start justify-between gap-2 w-full">
+                    <div class="w-12 h-12 rounded-2xl bg-[#FFF8F0] border-2 border-[#111] flex items-center justify-center text-2xl">${cn.icon}</div>
+                    <span class="text-[10px] font-extrabold bg-[#DCFCE7] text-emerald-900 border-2 border-[#111] px-2.5 py-0.5 rounded-full">${cn.crowd}</span>
+                  </div>
+                  <div class="mt-3">
+                    <h3 class="font-display text-lg font-bold text-[#111]">${cn.name}</h3>
+                    <p class="text-[11px] text-slate-500 font-semibold mt-0.5">🕒 ${cn.hours} • ${cn.items.length} items</p>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+      } else if (view === 'mode') {
+        root.innerHTML = `
+          <div class="max-w-3xl mx-auto px-4 py-6">
+            ${backBtn('goCanteens()', 'Outlets')}
+            <div class="brutal-card rounded-3xl p-6 mb-5 text-center bg-[#FFEDD5] animate-pop">
+              <div class="text-4xl mb-2">${canteen.icon}</div>
+              <h2 class="font-display text-2xl font-bold text-[#111]">${canteen.name}</h2>
+              <p class="text-xs font-semibold text-slate-700 mt-1">🕒 ${canteen.hours} • ${canteen.crowd}</p>
+            </div>
+            <!-- 3 Options: Dine In, Delivery, Let's Play -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <button onclick="goDine()" class="brutal-card brutal-card-hover rounded-3xl p-6 text-center flex flex-col items-center gap-2.5 animate-pop delay-1">
+                <div class="w-14 h-14 rounded-2xl bg-[#F97316] border-2 border-[#111] flex items-center justify-center text-2xl shadow-[3px_3px_0_#111]">🍽️</div>
+                <h3 class="font-display text-lg font-bold text-[#111]">Dine In</h3>
+                <p class="text-[11px] font-medium text-slate-600">Menu, orders & reviews</p>
+              </button>
+              <button onclick="goDelivery()" class="brutal-card brutal-card-hover rounded-3xl p-6 text-center flex flex-col items-center gap-2.5 bg-[#FEF9C3] animate-pop delay-2">
+                <div class="w-14 h-14 rounded-2xl bg-[#111] text-white border-2 border-[#111] flex items-center justify-center text-2xl shadow-[3px_3px_0_#F97316]">🛵</div>
+                <h3 class="font-display text-lg font-bold text-[#111]">Delivery</h3>
+                <p class="text-[11px] font-medium text-slate-700">Hostel drop slots</p>
+              </button>
+              <button onclick="goFun()" class="brutal-card brutal-card-hover rounded-3xl p-6 text-center flex flex-col items-center gap-2.5 bg-[#E0E7FF] animate-pop delay-3">
+                <div class="w-14 h-14 rounded-2xl bg-[#7C3AED] text-white border-2 border-[#111] flex items-center justify-center text-2xl shadow-[3px_3px_0_#111]">🎮</div>
+                <h3 class="font-display text-lg font-bold text-[#111]">Let's Play</h3>
+                <p class="text-[11px] font-medium text-slate-700">Play & earn Chips while waiting</p>
+              </button>
+            </div>
+          </div>
+        `;
+
+      } else if (view === 'delivery') {
+        root.innerHTML = `
+          <div class="max-w-xl mx-auto px-4 py-6">
+            ${backBtn(`pickCanteen('${canteen.id}')`, canteen.name)}
+            <div class="brutal-card rounded-3xl p-6 text-center space-y-3 animate-pop">
+              <div class="w-16 h-16 mx-auto rounded-2xl bg-[#FDE047] border-2 border-[#111] flex items-center justify-center text-3xl shadow-[3px_3px_0_#111]">🛵</div>
+              <h2 class="font-display text-2xl font-bold text-[#111]">Hostel Delivery Coming Soon</h2>
+              <p class="text-xs font-medium text-slate-600">Batch deliveries from <b>${canteen.name}</b> will launch soon.</p>
+              <button onclick="goDine()" class="brutal-btn w-full bg-[#F97316] text-white text-xs font-bold py-3 rounded-2xl">Order Dine In & Earn +5 Chips →</button>
+            </div>
+          </div>
+        `;
+
+      } else if (view === 'menu') {
+        const filtered = canteen.items.filter(item => {
+          if (activeFilter === 'under50') return item.price <= 50;
+          if (activeFilter === 'fresh') return item.fresh;
+          return true;
+        });
+
+        root.innerHTML = `
+          <div class="max-w-3xl mx-auto px-4 py-6">
+            ${backBtn(`pickCanteen('${canteen.id}')`, canteen.name)}
+            <div class="brutal-card rounded-3xl p-4 mb-4 bg-[#FFEDD5] flex items-center justify-between animate-pop">
+              <div><h2 class="font-display text-xl font-bold text-[#111]">${canteen.icon} ${canteen.name} Menu</h2><p class="text-xs font-semibold text-slate-700">Order any item to earn +5 🪙 Chips</p></div>
+              <button onclick="goFun()" class="brutal-btn bg-[#7C3AED] text-white text-xs font-bold px-3 py-1.5 rounded-xl">🎮 Play</button>
+            </div>
+            <div class="flex gap-2 mb-4 overflow-x-auto hide-scrollbar">
+              ${[['all','All Items'],['under50','Under ₹50'],['fresh','🔥 Fresh Batch']].map(([id, label]) => `
+                <button onclick="activeFilter='${id}'; render();" class="brutal-btn px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${activeFilter===id ? 'bg-[#111] text-white' : 'bg-white text-[#111]'}">${label}</button>
+              `).join('')}
+            </div>
+            <div class="space-y-3.5">
+              ${filtered.map(item => {
+                const itemReviews = reviews[item.id] || [];
+                const avg = itemReviews.length ? (itemReviews.reduce((a,b)=>a+Number(b.rating),0)/itemReviews.length).toFixed(1) : 'New';
+                return `
+                  <div class="brutal-card rounded-3xl p-4 ${!item.available ? 'opacity-60' : ''}">
+                    <div class="flex items-start justify-between gap-3">
+                      <div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <h3 class="font-display text-base font-bold text-[#111]">${item.name}</h3>
+                          ${item.fresh && item.available ? '<span class="text-[10px] font-extrabold bg-[#FDE047] border border-[#111] px-2 py-0.5 rounded-full">🔥 Fresh</span>' : ''}
+                          ${!item.available ? '<span class="text-[10px] font-extrabold bg-rose-200 border border-[#111] px-2 py-0.5 rounded-full">Sold Out</span>' : ''}
+                        </div>
+                        <p class="text-xs text-slate-600 font-medium mt-1">${item.desc || ''}</p>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div class="font-display text-lg font-bold text-[#111]">₹${item.price}</div>
+                        <div class="text-[11px] font-extrabold text-amber-600">⭐ ${avg}</div>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 mt-3 border-t-2 border-dashed border-slate-200 gap-2">
+                      <button onclick="openReviewModal('${item.id}', '${escapeAttr(item.name)}')" class="text-xs font-extrabold text-slate-700 hover:underline">Reviews (${itemReviews.length})</button>
+                      <button onclick="placeOrder('${escapeAttr(canteen.name)}', '${escapeAttr(item.name)}', ${item.price})" ${!item.available ? 'disabled' : ''} class="brutal-btn bg-[#F97316] text-white text-xs font-bold px-4 py-1.5 rounded-xl">
+                        Order • +5 🪙
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
+      } else if (view === 'profile') {
+        renderProfile(root);
+      } else if (view === 'chat') {
+        renderLiveChat(root);
+      } else if (view === 'admin') {
+        renderAdminPage(root);
+      } else if (view === 'fun') {
+        const board = getCollegeBoard(college?.id || 'rama');
+        const topPlayer = board[0] || { name: 'No one yet', score: 0 };
+        root.innerHTML = `
+          <div class="max-w-3xl mx-auto px-4 py-6">
+            ${backBtn('goHub()', college ? college.short : 'Home')}
+            <div class="brutal-card rounded-3xl p-5 mb-5 bg-[#FEF9C3] animate-pop flex items-center justify-between gap-2 flex-wrap">
+              <div><h2 class="font-display text-2xl font-bold text-[#111]">🎮 Let's Play</h2><p class="text-xs font-semibold text-slate-700">Earn +10 🪙 Chips every time you play!</p></div>
+              <span class="text-xs font-extrabold bg-white border-2 border-[#111] px-3 py-1 rounded-full">${college ? college.short : 'Campus'} Top 15</span>
+            </div>
+
+            <button onclick="goTRB()" class="brutal-card brutal-card-hover w-full rounded-3xl p-5 mb-5 text-left bg-[#FDE047] flex items-center justify-between gap-4 animate-pop delay-1">
+              <div>
+                <span class="inline-block text-[10px] font-extrabold uppercase bg-[#111] text-[#FDE047] px-2.5 py-0.5 rounded-full mb-1.5">🏆 Top 15 Ranks</span>
+                <h3 class="font-display text-xl font-bold text-[#111]">Campus Score Challenge</h3>
+                <p class="text-xs font-bold text-slate-800 mt-1">#1 Right Now: <span class="underline">${topPlayer.score} pts</span> by ${topPlayer.name}</p>
+              </div>
+              <div class="brutal-btn bg-[#F97316] text-white font-bold text-xs px-4 py-2.5 rounded-xl shrink-0">Play →</div>
+            </button>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <button onclick="goImposter()" class="brutal-card brutal-card-hover rounded-3xl p-4 text-left bg-[#111] text-white flex flex-col justify-between min-h-[145px] animate-pop delay-1">
+                <div class="flex justify-between items-center"><span class="text-2xl">🕵️</span><span class="text-[10px] font-extrabold bg-[#FDE047] text-[#111] px-2 py-0.5 rounded-full">+10 🪙</span></div>
+                <div><h3 class="font-display text-lg font-bold">IMPOSTER!</h3><p class="text-[11px] text-slate-300">Pass & play spy game</p></div>
+              </button>
+              <button onclick="goTOD()" class="brutal-card brutal-card-hover rounded-3xl p-4 text-left bg-[#F97316] text-white flex flex-col justify-between min-h-[145px] animate-pop delay-2">
+                <div class="flex justify-between items-center"><span class="text-2xl">🔥</span><span class="text-[10px] font-extrabold bg-white text-[#111] px-2 py-0.5 rounded-full">+10 🪙</span></div>
+                <div><h3 class="font-display text-lg font-bold">Truth or Dare</h3><p class="text-[11px] text-orange-100">Campus edition</p></div>
+              </button>
+              <button onclick="goWYR()" class="brutal-card brutal-card-hover rounded-3xl p-4 text-left bg-[#7C3AED] text-white flex flex-col justify-between min-h-[145px] animate-pop delay-3">
+                <div class="flex justify-between items-center"><span class="text-2xl">⚡</span><span class="text-[10px] font-extrabold bg-[#FDE047] text-[#111] px-2 py-0.5 rounded-full">+10 🪙</span></div>
+                <div><h3 class="font-display text-lg font-bold">Would You Rather?</h3><p class="text-[11px] text-purple-100">Hostel debates</p></div>
+              </button>
+            </div>
+          </div>
+        `;
+
+      } else if (view === 'trb') {
+        renderTRB(root);
+      } else if (view === 'imposter') {
+        renderImposter(root);
+      } else if (view === 'tod') {
+        root.innerHTML = `
+          <div class="max-w-lg mx-auto px-4 py-6 text-center">
+            ${backBtn('goFun()', "Let's Play")}
+            <div class="brutal-card rounded-3xl p-6 bg-white space-y-4 animate-pop">
+              <span class="inline-block text-xs font-extrabold uppercase px-3 py-1 rounded-full border-2 border-[#111] ${todResult.type==='TRUTH'?'bg-cyan-200':todResult.type==='DARE'?'bg-orange-200':'bg-[#FDE047]'}">${todResult.type}</span>
+              <h2 class="font-display text-2xl font-bold text-[#111] min-h-[84px] flex items-center justify-center">${todResult.text}</h2>
+              <div class="grid grid-cols-2 gap-3 pt-2">
+                <button onclick="spinTOD('TRUTH')" class="brutal-btn bg-cyan-400 text-[#111] font-bold py-3.5 rounded-2xl text-sm">Truth</button>
+                <button onclick="spinTOD('DARE')" class="brutal-btn bg-[#F97316] text-white font-bold py-3.5 rounded-2xl text-sm">Dare</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (view === 'wyr') {
+        const pair = WYR_LIST[wyrIdx % WYR_LIST.length];
+        root.innerHTML = `
+          <div class="max-w-lg mx-auto px-4 py-6 text-center">
+            ${backBtn('goFun()', "Let's Play")}
+            <div class="brutal-card rounded-3xl p-6 bg-white space-y-4 animate-pop">
+              <span class="inline-block text-xs font-extrabold uppercase px-3 py-1 rounded-full border-2 border-[#111] bg-[#FDE047]">Would You Rather?</span>
+              <div class="space-y-3">
+                <div class="brutal-card rounded-2xl p-4 bg-[#E0E7FF] font-display text-lg font-bold">${pair[0]}</div>
+                <div class="text-xs font-black text-slate-400">OR</div>
+                <div class="brutal-card rounded-2xl p-4 bg-[#FFEDD5] font-display text-lg font-bold">${pair[1]}</div>
+              </div>
+              <button onclick="wyrIdx++; addChips(2, 'WYR'); render();" class="brutal-btn w-full bg-[#7C3AED] text-white font-bold py-3 rounded-2xl text-sm">Next Question (+2 🪙) →</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // ---------- FEATURE 1: PROFILE (PHONE + OTP) & CHIPS ----------
+    function renderProfile(root) {
+      if (!currentUser) {
+        root.innerHTML = `
+          <div class="max-w-md mx-auto px-4 py-8">
+            ${backBtn('goHome()', 'Home')}
+            <div class="brutal-card rounded-3xl p-6 bg-white space-y-4 animate-pop">
+              <div class="text-center">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-[#FDE047] border-2 border-[#111] flex items-center justify-center text-2xl shadow-[3px_3px_0_#111] mb-3">📱</div>
+                <h2 class="font-display text-2xl font-bold">Student Profile Login</h2>
+                <p class="text-xs text-slate-600 font-medium mt-1">Login with your phone number & OTP to earn Chips (coins) and track your recent orders.</p>
+              </div>
+              ${!pendingOtp ? `
+                <form onsubmit="sendDemoOTP(event)" class="space-y-3">
+                  <input id="loginName" required placeholder="Your Name (e.g. Rohan)" class="w-full text-xs font-bold border-2 border-[#111] rounded-xl px-3.5 py-3 outline-none" />
+                  <input id="loginPhone" required type="tel" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit Phone Number" class="w-full text-xs font-bold border-2 border-[#111] rounded-xl px-3.5 py-3 outline-none" />
+                  <button type="submit" class="brutal-btn w-full bg-[#F97316] text-white font-bold py-3 rounded-xl text-sm">Send OTP →</button>
+                </form>
+              ` : `
+                <form onsubmit="verifyDemoOTP(event)" class="space-y-3">
+                  <p class="text-xs text-center font-semibold text-slate-600">OTP sent to <b>+91 ${pendingPhone}</b><br><span class="text-orange-600">(Demo OTP: <b>${pendingOtp}</b>)</span></p>
+                  <input id="otpInput" required maxlength="4" inputmode="numeric" placeholder="Enter 4-digit OTP" class="w-full text-center tracking-[0.4em] text-lg font-bold border-2 border-[#111] rounded-xl py-3 outline-none" />
+                  <button type="submit" class="brutal-btn w-full bg-[#111] text-[#FDE047] font-bold py-3 rounded-xl text-sm">Verify & Login</button>
+                  <button type="button" onclick="pendingOtp=null; render();" class="w-full text-xs font-bold text-slate-500">Change Number</button>
+                </form>
+              `}
+            </div>
+          </div>
+        `;
+      } else {
+        root.innerHTML = `
+          <div class="max-w-lg mx-auto px-4 py-6 space-y-5">
+            ${backBtn('goHome()', 'Home')}
+            <div class="brutal-card rounded-3xl p-5 bg-[#FFEDD5] flex items-center justify-between gap-3 animate-pop">
+              <div>
+                <h2 class="font-display text-2xl font-bold text-[#111]">👋 Hi, ${currentUser.name}</h2>
+                <p class="text-xs font-semibold text-slate-700">📱 +91 ${currentUser.phone}</p>
+              </div>
+              <button onclick="logoutUser()" class="brutal-btn bg-white text-xs font-bold px-3.5 py-2 rounded-xl">Logout</button>
+            </div>
+
+            <!-- Chips Wallet -->
+            <div class="brutal-card rounded-3xl p-5 bg-[#FDE047] flex items-center justify-between animate-pop delay-1">
+              <div>
+                <p class="text-[11px] font-extrabold uppercase tracking-wider">Your Chips Balance</p>
+                <p class="font-display text-4xl font-bold text-[#111] mt-1">🪙 ${currentUser.chips}</p>
+                <p class="text-[11px] font-semibold text-slate-800 mt-1">Earn +5 per order & +10 per game!</p>
+              </div>
+              <button onclick="goFun()" class="brutal-btn bg-[#111] text-white text-xs font-bold px-4 py-2.5 rounded-xl">Earn More</button>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="brutal-card rounded-3xl p-5 bg-white animate-pop delay-2">
+              <h3 class="font-display text-lg font-bold mb-3">🧾 Recent Orders (${currentUser.orders.length})</h3>
+              <div class="space-y-2.5">
+                ${currentUser.orders.length ? currentUser.orders.map(o => `
+                  <div class="bg-[#FFF8F0] border-2 border-[#111] rounded-2xl p-3 flex items-center justify-between text-xs">
+                    <div>
+                      <p class="font-extrabold">${o.item}</p>
+                      <p class="text-[11px] text-slate-500 font-semibold">${o.canteen} • ${o.time}</p>
+                    </div>
+                    <div class="text-right">
+                      <p class="font-extrabold">₹${o.price}</p>
+                      <p class="text-[10px] font-bold text-emerald-700">+5 🪙 Chips</p>
+                    </div>
+                  </div>
+                `).join('') : `<p class="text-xs text-slate-500 font-semibold py-4 text-center">No orders yet. Order from any canteen to earn Chips!</p>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function sendDemoOTP(e) {
+      e.preventDefault();
+      pendingPhone = document.getElementById('loginPhone').value.trim();
+      const name = document.getElementById('loginName').value.trim();
+      sessionStorage.setItem('cb6_pending_name', name);
+      pendingOtp = String(Math.floor(1000 + Math.random() * 9000));
+      showToast(`Demo OTP: ${pendingOtp}`);
+      render();
+    }
+
+    function verifyDemoOTP(e) {
+      e.preventDefault();
+      const entered = document.getElementById('otpInput').value.trim();
+      if (entered !== pendingOtp) { showToast('Invalid OTP! Try again.'); return; }
+      const name = sessionStorage.getItem('cb6_pending_name') || 'Student';
+      currentUser = { phone: pendingPhone, name, chips: 20, orders: [] }; // 20 welcome chips
+      pendingOtp = null;
+      saveAll();
+      showToast('Welcome! +20 Bonus Chips added.');
+      render();
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      localStorage.removeItem('cb6_user');
+      showToast('Logged out.');
+      goHome();
+    }
+
+    function placeOrder(canteenName, itemName, price) {
+      if (!currentUser) {
+        showToast('Please login with phone & OTP to order & earn Chips!');
+        goProfile();
+        return;
+      }
+      currentUser.orders.unshift({
+        canteen: canteenName,
+        item: itemName,
+        price,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      addChips(5, `Ordered ${itemName}`);
+      render();
+    }
+
+    // ---------- FEATURE 2: SEPARATE ADMIN PAGE (ID + PASSWORD) ----------
+    function renderAdminPage(root) {
+      if (!isAdminLoggedIn) {
+        root.innerHTML = `
+          <div class="max-w-md mx-auto px-4 py-10">
+            ${backBtn('goHome()', 'Home')}
+            <div class="brutal-card rounded-3xl p-6 bg-white space-y-4 animate-pop">
+              <div class="text-center">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-[#111] text-[#FDE047] border-2 border-[#111] flex items-center justify-center text-2xl mb-3">🔐</div>
+                <h2 class="font-display text-2xl font-bold">Admin Portal Login</h2>
+                <p class="text-xs text-slate-500 font-medium mt-1">Default ID: <b>admin</b> • Password: <b>campusbite123</b></p>
+              </div>
+              <form onsubmit="adminLogin(event)" class="space-y-3">
+                <input id="adminIdInput" required placeholder="Admin ID" class="w-full text-xs font-bold border-2 border-[#111] rounded-xl px-3.5 py-3 outline-none" />
+                <input id="adminPassInput" type="password" required placeholder="Password" class="w-full text-xs font-bold border-2 border-[#111] rounded-xl px-3.5 py-3 outline-none" />
+                <button type="submit" class="brutal-btn w-full bg-[#F97316] text-white font-bold py-3 rounded-xl text-sm">Enter Admin Control Center →</button>
+              </form>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      root.innerHTML = `
+        <div class="max-w-4xl mx-auto px-4 py-6 space-y-5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h2 class="font-display text-2xl font-bold">⚙️ Admin Control Center</h2>
+              <p class="text-xs font-semibold text-slate-600">Full control over colleges, menus, live chat & scores.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="goHome()" class="brutal-btn bg-white text-xs font-bold px-3.5 py-2 rounded-xl">View Site</button>
+              <button onclick="isAdminLoggedIn=false; sessionStorage.removeItem('cb6_admin_in'); render();" class="brutal-btn bg-rose-100 text-rose-800 text-xs font-bold px-3.5 py-2 rounded-xl">Logout</button>
+            </div>
+          </div>
+
+          <div class="flex gap-2 overflow-x-auto hide-scrollbar">
+            ${[['canteens','Canteens'],['items','Menu Items'],['chat','Live Chat'],['settings','Security']].map(([id, label]) => `
+              <button onclick="activeAdminTab='${id}'; render();" class="brutal-btn px-4 py-2 rounded-xl text-xs font-bold ${activeAdminTab===id?'bg-[#111] text-white':'bg-white text-[#111]'}">${label}</button>
+            `).join('')}
+          </div>
+
+          <div class="brutal-card rounded-3xl p-5 bg-white">
+            ${activeAdminTab === 'canteens' ? `
+              <form onsubmit="adminAddCanteen(event)" class="space-y-3">
+                <h3 class="font-display text-lg font-bold">Add New Canteen</h3>
+                <select id="acCollege" class="w-full text-xs font-bold border-2 border-[#111] rounded-xl px-3 py-2.5">${db.colleges.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select>
+                <div class="grid grid-cols-4 gap-2">
+                  <input id="acIcon" value="🍽️" class="text-center text-xs border-2 border-[#111] rounded-xl px-2 py-2.5" />
+                  <input id="acName" required placeholder="Canteen Name" class="col-span-3 text-xs font-bold border-2 border-[#111] rounded-xl px-3 py-2.5" />
+                </div>
+                <button class="brutal-btn bg-[#F97316] text-white text-xs font-bold px-5 py-2.5 rounded-xl">+ Add Canteen</button>
+              </form>
+            ` : activeAdminTab === 'items' ? `
+              <form onsubmit="adminAddItem(event)" class="space-y-3">
+                <h3 class="font-display text-lg font-bold">Add Menu Item</h3>
+                <select id="aiTarget" class="w-full text-xs font-bold border-2 border-[#111] rounded-xl px-3 py-2.5">${db.colleges.flatMap(c=>c.canteens.map(cn=>`<option value="${c.id}|${cn.id}">${c.short} → ${cn.name}</option>`)).join('')}</select>
+                <div class="grid grid-cols-3 gap-2">
+                  <input id="aiName" required placeholder="Dish name" class="col-span-2 text-xs font-bold border-2 border-[#111] rounded-xl px-3 py-2.5" />
+                  <input id="aiPrice" required type="number" placeholder="₹" class="text-xs font-bold border-2 border-[#111] rounded-xl px-3 py-2.5" />
+                </div>
+                <input id="aiDesc" placeholder="Short description" class="w-full text-xs font-bold border-2 border-[#111] rounded-xl px-3 py-2.5" />
+                <button class="brutal-btn bg-[#F97316] text-white text-xs font-bold px-5 py-2.5 rounded-xl">+ Add Item</button>
+              </form>
+            ` : activeAdminTab === 'chat' ? `
+              <h3 class="font-display text-lg font-bold mb-3">Moderate Live Campus Talk (${talks.length})</h3>
+              <div class="space-y-2 max-h-72 overflow-y-auto">
+                ${talks.map(t=>`
+                  <div class="flex items-center justify-between bg-[#FFF8F0] border-2 border-[#111] rounded-xl p-2.5 text-xs">
+                    <span><b>${t.user}:</b> ${t.text}</span>
+                    <button onclick="deleteTalk('${t.id}')" class="bg-rose-100 text-rose-700 border border-[#111] px-2 py-1 rounded-lg font-bold">Delete</button>
+                  </div>
+                `).join('') || '<p class="text-xs text-slate-500">Chat is empty.</p>'}
+              </div>
+            ` : `
+              <form onsubmit="adminUpdateCreds(event)" class="space-y-3">
+                <h3 class="font-display text-lg font-bold">Update Admin ID & Password</h3>
+                <input id="newAdminId" required value="${adminCreds.id}" placeholder="New Admin ID" class="w-full text-xs font-bold border-2 border-[#111] rounded-xl px-3 py-2.5" />
+                <input id="newAdminPass" required type="password" placeholder="New Password" class="w-full text-xs font-bold border-2 border-[#111] rounded-xl px-3 py-2.5" />
+                <button class="brutal-btn bg-[#111] text-white text-xs font-bold px-5 py-2.5 rounded-xl">Save Credentials</button>
+              </form>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function adminLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById('adminIdInput').value.trim();
+      const pass = document.getElementById('adminPassInput').value.trim();
+      if (id === adminCreds.id && pass === adminCreds.pass) {
+        isAdminLoggedIn = true;
+        sessionStorage.setItem('cb6_admin_in', 'true');
+        showToast('Admin Control Unlocked!');
+        render();
+      } else {
+        showToast('Wrong Admin ID or Password');
+      }
+    }
+    function adminUpdateCreds(e) {
+      e.preventDefault();
+      adminCreds = { id: document.getElementById('newAdminId').value.trim(), pass: document.getElementById('newAdminPass').value.trim() };
+      saveAll(); showToast('Admin credentials updated!');
+    }
+    function adminAddCanteen(e) {
+      e.preventDefault();
+      const col = db.colleges.find(c => c.id === document.getElementById('acCollege').value);
+      col.canteens.push({ id: 'cn-' + Date.now(), name: document.getElementById('acName').value.trim(), icon: document.getElementById('acIcon').value.trim() || '🍽️', crowd: 'OPEN', hours: '9:00 AM – 9:00 PM', tags: ['FOOD'], items: [] });
+      saveAll(); e.target.reset(); showToast('Canteen added!');
+    }
+    function adminAddItem(e) {
+      e.preventDefault();
+      const [colId, cnId] = document.getElementById('aiTarget').value.split('|');
+      const cn = db.colleges.find(c => c.id === colId)?.canteens.find(x => x.id === cnId);
+      if (!cn) return;
+      cn.items.unshift({ id: 'it-' + Date.now(), name: document.getElementById('aiName').value.trim(), price: Number(document.getElementById('aiPrice').value), desc: document.getElementById('aiDesc').value.trim(), veg: true, fresh: true, available: true });
+      saveAll(); e.target.reset(); showToast('Menu item added!');
+    }
+
+    // ---------- FEATURE 3: LIVE CAMPUS TALK CHAT ----------
+    function renderLiveChat(root) {
+      root.innerHTML = `
+        <div class="max-w-2xl mx-auto px-4 py-6">
+          ${backBtn('goHome()', 'Home')}
+          <div class="brutal-card rounded-3xl overflow-hidden bg-white flex flex-col h-[74dvh] min-h-[500px] animate-pop">
+            <div class="bg-[#111] text-white px-5 py-3.5 flex items-center justify-between">
+              <div>
+                <h2 class="font-display text-lg font-bold flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span> Live Campus Talk
+                </h2>
+                <p class="text-[11px] text-slate-300">Chat live about food, crowds & campus buzz</p>
+              </div>
+              <span class="text-[11px] font-bold bg-white/15 px-2.5 py-1 rounded-full">${talks.length} msgs</span>
+            </div>
+
+            <div id="liveChatFeed" class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#FFF8F0]">
+              ${talks.map(t => `
+                <div class="bg-white border-2 border-[#111] rounded-2xl p-3 text-xs shadow-[2px_2px_0_#111] flex justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2 mb-0.5">
+                      <span class="font-extrabold text-orange-600">${t.user}</span>
+                      <span class="text-[10px] text-slate-400 font-semibold">${t.time}</span>
+                    </div>
+                    <p class="font-semibold text-[#111]">${t.text}</p>
+                  </div>
+                  ${isAdminLoggedIn ? `<button onclick="deleteTalk('${t.id}')" class="text-[10px] font-bold text-rose-600 shrink-0">Delete</button>` : ''}
+                </div>
+              `).join('')}
+            </div>
+
+            <form onsubmit="sendLiveChat(event)" class="p-3 bg-white border-t-[2.5px] border-[#111] flex gap-2">
+              <input id="liveChatInput" required placeholder="Type a live message..." class="flex-1 text-xs font-semibold border-2 border-[#111] rounded-xl px-3.5 py-2.5 outline-none focus:bg-yellow-50" />
+              <button type="submit" class="brutal-btn bg-[#F97316] text-white text-xs font-bold px-5 rounded-xl">Send →</button>
+            </form>
+          </div>
+        </div>
+      `;
+      const feed = document.getElementById('liveChatFeed');
+      if (feed) feed.scrollTop = feed.scrollHeight;
+    }
+
+    function sendLiveChat(e) {
+      e.preventDefault();
+      const input = document.getElementById('liveChatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      talks.push({
+        id: 't' + Date.now(),
+        user: currentUser ? currentUser.name : 'Student',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        text
+      });
+      saveAll();
+      if (chatChannel) chatChannel.postMessage('new_msg');
+      input.value = '';
+      render();
+    }
+
+    function deleteTalk(id) {
+      talks = talks.filter(t => t.id !== id);
+      saveAll();
+      if (chatChannel) chatChannel.postMessage('del_msg');
+      render();
+    }
+
+    // ---------- GAMES ----------
+    function goTRB() { stopTRB(); trb.running = false; trb.score = 0; trb.timeLeft = 15; trb.newRecord = false; view = 'trb'; render(); window.scrollTo(0, 0); }
+    function startTRB() {
+      stopTRB(); trb.running = true; trb.score = 0; trb.timeLeft = 15; trb.newRecord = false; moveTRBTarget(); render();
+      trb.interval = setInterval(() => {
+        trb.timeLeft -= 1;
+        if (trb.timeLeft <= 0) {
+          stopTRB();
+          addChips(10, 'Played Score Challenge');
+          if (qualifiesForTop15(selectedCollegeId || 'rama', trb.score)) trb.newRecord = true;
+        }
+        render();
+      }, 1000);
+    }
+    function stopTRB() { if (trb.interval) { clearInterval(trb.interval); trb.interval = null; } trb.running = false; }
+    function moveTRBTarget() {
+      const items = [{ emoji: '🍔', pts: 3 }, { emoji: '🍕', pts: 2 }, { emoji: '☕', pts: 1 }, { emoji: '🍟', pts: 1 }];
+      const p = items[Math.floor(Math.random() * items.length)];
+      trb.target = { emoji: p.emoji, pts: p.pts, top: Math.floor(12 + Math.random() * 68), left: Math.floor(10 + Math.random() * 72) };
+    }
+    function hitTRBTarget() { if (!trb.running) return; trb.score += trb.target.pts; moveTRBTarget(); render(); }
+    function saveTRBRecord(e) {
+      e.preventDefault();
+      const colId = selectedCollegeId || 'rama';
+      const name = document.getElementById('trbWinnerName').value.trim() || (currentUser ? currentUser.name : 'Student');
+      const board = getCollegeBoard(colId);
+      board.push({ name, score: trb.score });
+      board.sort((a, b) => b.score - a.score);
+      collegeBoards[colId] = board.slice(0, 15);
+      saveAll(); trb.newRecord = false; showToast('Saved to Top 15!'); render();
+    }
+    function renderTRB(root) {
+      const college = getCollege() || db.colleges[0];
+      const board = getCollegeBoard(college.id);
+      root.innerHTML = `
+        <div class="max-w-md mx-auto px-4 py-6 space-y-5">
+          ${backBtn('goFun()', "Let's Play")}
+          <div class="brutal-card rounded-3xl p-5 bg-[#FFF8F0] space-y-4">
+            <div><span class="text-[10px] font-extrabold uppercase bg-[#FDE047] border border-[#111] px-2.5 py-0.5 rounded-full">${college.name}</span><h2 class="font-display text-2xl font-bold mt-1">🏆 Campus Score Challenge</h2></div>
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <div class="bg-white border-2 border-[#111] rounded-2xl p-2"><p class="text-[10px] font-bold text-slate-500">SCORE</p><p class="font-display text-2xl font-bold text-orange-600">${trb.score}</p></div>
+              <div class="bg-white border-2 border-[#111] rounded-2xl p-2"><p class="text-[10px] font-bold text-slate-500">TIME</p><p class="font-display text-2xl font-bold">${trb.timeLeft}s</p></div>
+            </div>
+            <div class="relative w-full h-64 rounded-2xl border-[2.5px] border-[#111] bg-white overflow-hidden">
+              ${trb.running ? `<button onclick="hitTRBTarget()" style="top:${trb.target.top}%; left:${trb.target.left}%;" class="absolute brutal-btn w-14 h-14 rounded-2xl bg-[#FFEDD5] text-2xl flex flex-col items-center justify-center leading-none"><span>${trb.target.emoji}</span><span class="text-[9px] font-black">+${trb.target.pts}</span></button>`
+              : trb.newRecord ? `<form onsubmit="saveTRBRecord(event)" class="h-full flex flex-col items-center justify-center p-5 text-center space-y-3 bg-[#DCFCE7]"><div class="text-3xl">👑</div><h3 class="font-display text-xl font-bold">TOP 15 SCORE!</h3><input id="trbWinnerName" required value="${currentUser ? currentUser.name : ''}" placeholder="Enter your name" class="w-full text-xs font-bold border-2 border-[#111] rounded-xl px-3 py-2 text-center" /><button class="brutal-btn bg-[#111] text-[#FDE047] text-xs font-bold px-5 py-2.5 rounded-xl">Save Rank</button></form>`
+              : `<div class="h-full flex flex-col items-center justify-center p-5 text-center space-y-3"><div class="text-4xl">🍔</div><button onclick="startTRB()" class="brutal-btn bg-[#F97316] text-white font-bold text-sm px-6 py-3 rounded-2xl">${trb.score>0?'Play Again':'Start 15s Challenge'}</button></div>`}
+            </div>
+          </div>
+          <div class="brutal-card rounded-3xl p-5 bg-white">
+            <h3 class="font-display text-lg font-bold mb-3">🥇 Top 15 — ${college.short}</h3>
+            <div class="space-y-2 max-h-72 overflow-y-auto">${board.map((e, i) => `<div class="flex justify-between border-2 border-[#111] rounded-2xl px-3.5 py-2 text-xs font-bold ${i===0?'bg-[#FDE047]':'bg-[#FFF8F0]'}"><span>${i<3?['🥇','🥈','🥉'][i]:'#'+(i+1)} ${e.name}</span><span>${e.score} pts</span></div>`).join('')}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderImposter(root) {
+      let body = '';
+      if (imp.step === 'setup') {
+        body = `<div class="brutal-card rounded-3xl p-5 bg-[#111] text-white space-y-4"><h2 class="font-display text-3xl font-bold text-center">IMPOSTER!</h2><div class="space-y-2">${imp.players.map((p,i)=>`<input value="${p}" onchange="imp.players[${i}]=this.value" class="w-full bg-white/10 border border-white/20 rounded-xl px-3 py-2 text-xs font-bold text-white" />`).join('')}</div><button onclick="startImposter()" class="brutal-btn w-full bg-[#FDE047] text-[#111] font-bold py-3 rounded-2xl">Start Game →</button></div>`;
+      } else if (imp.step === 'reveal') {
+        const isSpy = imp.revealIdx === imp.imposterIdx;
+        body = `<div class="brutal-card rounded-3xl p-6 bg-[#111] text-white text-center space-y-4"><p class="text-xs font-bold text-[#FDE047]">Pass to ${imp.players[imp.revealIdx]}</p><button onclick="imp.flipped=!imp.flipped; render();" class="w-full min-h-[180px] rounded-2xl border-2 p-6 ${imp.flipped?(isSpy?'bg-rose-900/60 border-rose-400':'bg-cyan-900/50 border-cyan-400'):'bg-white/10 border-white/25'}">${!imp.flipped?'🔒 Tap to Reveal':isSpy?'🕵️ YOU ARE THE IMPOSTER':'Word: '+imp.word}</button><button onclick="nextImposterReveal()" class="brutal-btn w-full bg-[#F97316] text-white font-bold py-3 rounded-2xl">Next →</button></div>`;
+      } else if (imp.step === 'vote') {
+        body = `<div class="brutal-card rounded-3xl p-6 bg-[#111] text-white text-center space-y-4"><h2 class="font-display text-2xl font-bold">Vote Out the Imposter</h2><div class="grid grid-cols-2 gap-2">${imp.players.map((p,i)=>`<button onclick="imp.votedIdx=${i}; imp.step='result'; addChips(10,'IMPOSTER!'); render();" class="brutal-btn bg-white text-[#111] font-bold py-3 rounded-2xl text-xs">${p}</button>`).join('')}</div></div>`;
+      } else {
+        body = `<div class="brutal-card rounded-3xl p-6 bg-[#111] text-white text-center space-y-4"><h2 class="font-display text-2xl font-bold">${imp.votedIdx===imp.imposterIdx?'🎉 Civilians Win!':'😱 Imposter Wins!'}</h2><p>Spy: <b>${imp.players[imp.imposterIdx]}</b> • Word: <b>${imp.word}</b></p><button onclick="imp.step='setup'; render();" class="brutal-btn w-full bg-[#FDE047] text-[#111] font-bold py-3 rounded-2xl">Play Again</button></div>`;
+      }
+      root.innerHTML = `<div class="max-w-md mx-auto px-4 py-6">${backBtn('goFun()', "Let's Play")}${body}</div>`;
+    }
+    function startImposter() { const b = IMP_WORDS[imp.category]; imp.word = b[Math.floor(Math.random()*b.length)]; imp.imposterIdx = Math.floor(Math.random()*imp.players.length); imp.revealIdx = 0; imp.flipped = false; imp.step = 'reveal'; render(); }
+    function nextImposterReveal() { imp.flipped = false; if (imp.revealIdx < imp.players.length - 1) imp.revealIdx++; else imp.step = 'vote'; render(); }
+    function spinTOD(type) { const list = type==='TRUTH'?TOD_TRUTHS:TOD_DARES; todResult = { type, text: list[Math.floor(Math.random()*list.length)] }; addChips(5, type); render(); }
+
+    // ---------- REVIEWS ----------
+    function openReviewModal(dishId, dishName) {
+      activeDishId = dishId; selectedTag = '';
+      document.getElementById('modalDishName').textContent = dishName;
+      renderModalReviews();
+      document.getElementById('reviewModal').classList.remove('hidden');
+    }
+    function closeReviewModal() { document.getElementById('reviewModal').classList.add('hidden'); }
+    function renderModalReviews() {
+      const list = document.getElementById('modalReviewsList');
+      const items = reviews[activeDishId] || [];
+      list.innerHTML = items.length ? items.map(r=>`<div class="bg-[#FFF8F0] border-2 border-[#111] rounded-2xl p-3 text-xs"><div class="flex justify-between"><b>${r.user}</b><span>⭐ ${r.rating}</span></div><p class="mt-1">${r.text}</p></div>`).join('') : '<p class="text-xs text-slate-500">No reviews yet.</p>';
+    }
+    function toggleTag(btn) { selectedTag = selectedTag === btn.dataset.tag ? '' : btn.dataset.tag; document.querySelectorAll('.tag-opt').forEach(b=>b.classList.toggle('bg-[#FDE047]', b.dataset.tag===selectedTag)); }
+    function submitReview(e) {
+      e.preventDefault();
+      if (!reviews[activeDishId]) reviews[activeDishId] = [];
+      reviews[activeDishId].unshift({ id: 'r'+Date.now(), user: document.getElementById('reviewerName').value.trim() || (currentUser?currentUser.name:'Student'), rating: Number(document.getElementById('reviewRating').value), tag: selectedTag, text: document.getElementById('reviewText').value.trim() });
+      saveAll(); document.getElementById('reviewText').value = ''; renderModalReviews(); render(); showToast('Review posted!');
+    }
+
+    function backBtn(action, label) { return `<button onclick="${action}" class="brutal-btn bg-white px-3.5 py-1.5 rounded-full text-xs font-bold text-[#111] mb-4 inline-flex items-center gap-1">← Back to ${label}</button>`; }
+    function escapeAttr(str) { return String(str).replace(/'/g, "\\'"); }
+    function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2600); }
+
+    render();
+  </script>
+</body>
+</html>
